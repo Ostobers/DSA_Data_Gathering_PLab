@@ -14,7 +14,8 @@
     {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
     <p><button type="submit">Log in</button></p>
   </form>
-  <p><a href="{{ url_for('recover') }}">Forgot your password?</a> · <a href="{{ url_for('register') }}">Need an account?</a></p>
+  <p><a href="{{ url_for('recover') }}">Forgot your password?</a></p>
+  <p class="note">Accounts are created by a program administrator. There is no public registration.</p>
   <div class="demo-box">
     <p><strong>Demo accounts</strong> (password for all: <code>demo</code>)</p>
     <ul>

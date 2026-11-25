@@ -55,6 +55,14 @@ def inject_user():
     return {"user": current_user()}
 
 
+def home_for(user):
+    if user["role"] == "faculty":
+        return url_for("faculty_home")
+    if user["role"] == "admin":
+        return url_for("admin_home")
+    return url_for("student_home")
+
+
 def login_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
@@ -73,20 +81,13 @@ def roles_required(*roles):
         def wrapped(*args, **kwargs):
             user = current_user()
             if user["role"] not in roles:
-                return render_template("forbidden.html"), 403
+                flash("That page is not available for your role.", "error")
+                return redirect(home_for(user))
             return view(*args, **kwargs)
 
         return wrapped
 
     return decorator
-
-
-def home_for(user):
-    if user["role"] == "faculty":
-        return url_for("faculty_home")
-    if user["role"] == "admin":
-        return url_for("admin_home")
-    return url_for("student_home")
 
 
 @app.route("/")
@@ -123,9 +124,16 @@ def logout():
     return redirect(url_for("index"))
 
 
+@app.route("/dashboard")
+@app.route("/dashboards")
+@login_required
+def dashboard():
+    return redirect(home_for(current_user()))
+
+
 @app.route("/register")
 def register():
-    return render_template("register.html")
+    return redirect(url_for("login"))
 
 
 @app.route("/recover", methods=["GET", "POST"])
@@ -176,7 +184,8 @@ def student_home():
     if student is None and user["role"] == "admin":
         student = STUDENTS[3]
     if student is None:
-        return render_template("forbidden.html"), 403
+        flash("No student record is linked to this account.", "error")
+        return redirect(url_for("profile"))
     return render_template("student_home.html", student=student)
 
 
@@ -188,7 +197,8 @@ def history():
     if student is None and user["role"] == "admin":
         student = STUDENTS[3]
     if student is None:
-        return render_template("forbidden.html"), 403
+        flash("No student record is linked to this account.", "error")
+        return redirect(url_for("profile"))
     return render_template("history.html", student=student)
 
 

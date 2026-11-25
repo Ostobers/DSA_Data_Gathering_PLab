@@ -19,7 +19,7 @@
   </div>
 </section>
 
-{% if not user or user.role != 'faculty' %}
+{% if user and user.role != 'faculty' %}
 <section class="grid-2" id="surveys" aria-label="Available surveys">
   <article class="card card-action">
     <h2>Applicants</h2>
@@ -41,6 +41,12 @@
     <p>Employment outcomes and retrospective program feedback.</p>
     <a href="{{ url_for('after_graduation') }}">Open graduate survey</a>
   </article>
+</section>
+{% elif not user %}
+<section class="card section-spaced" id="surveys">
+  <h2>Surveys require a program account</h2>
+  <p>Applicant, current-student, near-graduation, and graduate forms are not public. Log in with a student or administrator account to complete them. Faculty use the advising dashboard instead of the forms.</p>
+  <p><a class="btn" href="{{ url_for('login') }}">Log in to continue</a></p>
 </section>
 {% endif %}
 

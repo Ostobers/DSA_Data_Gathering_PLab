@@ -269,6 +269,8 @@ th { color: var(--navy); }
 .tag.warn { background: #fff4e5; color: var(--warn); }
 .tag.ok { background: #e8f4ee; color: var(--ok); }
 .tag.info { background: #e8eef8; color: var(--navy); }
+.tag { margin: 0 0.2rem 0.25rem 0; }
+form + form { margin-top: 0.35rem; }
 
 .filter-bar {
   display: flex;

@@ -250,8 +250,20 @@ function done(){
  // submitted_at, form and version are included so repeated check-ins can be stored later.
  const data={survey:S.title,form:form().name,version:form().singleVersion?'single':ver,submitted_at:new Date().toISOString(),answers:collect()};
  console.log(data);
- box.innerHTML='<h2>Thank you!</h2><p>Your response was submitted. <strong>This is a prototype: responses are not saved anywhere.</strong></p><details><summary>Show the answers (for testing)</summary><pre>'+esc(JSON.stringify(data,null,2))+'</pre></details><p><button id="again" type="button">Fill out again</button></p><p><a href="index.html">Back to all surveys</a></p>';
- document.getElementById('again').onclick=drawForm;
+ box.innerHTML='<h2>Submitting…</h2><p>Saving your response so faculty can see any flags.</p>';
+ fetch('/api/checkin',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+  .then(r=>r.json().then(j=>({ok:r.ok,j})))
+  .then(({ok,j})=>{
+   const flags=(j&&j.flags)||[];
+   const flagNote=flags.length?'<p><strong>'+flags.length+' item(s) were flagged for faculty review.</strong> '+esc(flags.map(f=>f.type).join('; '))+'.</p>':'<p>No support flags were triggered on this submission.</p>';
+   const saved=ok&&j&&j.saved;
+   box.innerHTML='<h2>Thank you!</h2>'+(saved?flagNote:'<p>Your answers were recorded locally in this browser session only. Sign in as a student before submitting if you want them attached to your record.</p>')+'<details><summary>Show the answers (for testing)</summary><pre>'+esc(JSON.stringify(data,null,2))+'</pre></details><p><button id="again" type="button">Fill out again</button></p><p><a href="/dashboard">Back to my dashboard</a> · <a href="/">Home</a></p>';
+   document.getElementById('again').onclick=drawForm;
+  })
+  .catch(()=>{
+   box.innerHTML='<h2>Thank you!</h2><p>The form submitted, but it could not reach the server. Start the Flask app to save flags for faculty.</p><details><summary>Show the answers (for testing)</summary><pre>'+esc(JSON.stringify(data,null,2))+'</pre></details><p><button id="again" type="button">Fill out again</button></p>';
+   document.getElementById('again').onclick=drawForm;
+  });
  scrollTo(0,0);
 }
 

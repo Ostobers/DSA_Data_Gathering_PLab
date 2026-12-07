@@ -15,16 +15,22 @@
 
 <div class="grid-2">
   <article class="card">
-    <h2>Alerts for this student</h2>
+    <h2>Flags for faculty review</h2>
     {% for alert in alerts %}
       <p>
-        <span class="tag {% if alert.status == 'active' %}bad{% else %}ok{% endif %}">{{ alert.status }}</span>
+        <span class="tag {% if alert.status == 'active' %}{% if alert.help %}bad{% else %}warn{% endif %}{% else %}ok{% endif %}">{{ alert.status }}</span>
         <strong>{{ alert.type }}</strong><br>
         Rule: {{ alert.rule }}<br>
-        Value: {{ alert.value }}
+        Response: {{ alert.value }}
+        {% if alert.status == 'active' %}
+        <form method="POST" action="{{ url_for('review_alert', alert_id=alert.id) }}">
+          <input type="hidden" name="next" value="{{ url_for('student_detail', student_id=student.id) }}">
+          <button type="submit">Mark reviewed</button>
+        </form>
+        {% endif %}
       </p>
     {% else %}
-      <p>No alerts. Faculty can still review the check-in history below.</p>
+      <p>No flags from the support check-in questions.</p>
     {% endfor %}
   </article>
   <article class="card">

@@ -168,7 +168,11 @@ SURVEYS.current={
  S('C6','How much are financial concerns affecting your ability to continue and succeed in the program?',SCALE5),
  S('C7','How would you rate your progress toward securing an internship or job related to Data Science and Analytics?',SCALE5,{sec:'Career progress'}),
  S('C7a','Which stage best describes your current internship or job search?',['Not currently searching','Exploring roles or industries','Preparing application materials','Identifying opportunities','Submitting applications','Interviewing or completing assessments','Considering an offer','Accepted an offer','Started an internship or job']),
- L('C8','Is there anything else you would like to share about your academic experience, challenges, or support needs?',OPT)
+ L('C8','Is there anything else you would like to share about your academic experience, challenges, or support needs?',OPT),
+ S('P-FIN','Are you experiencing any financial stress that\'s affecting your academics?',Y,{sec:'Support flags for faculty review'}),
+ S('P-ADV','Do you need help or support from your advisor this week?',Y),
+ S('P-WL','How manageable does your current workload feel?',['1 = Very manageable','2 = Manageable','3 = Somewhat manageable','4 = Heavy','5 = Too much']),
+ L('P-SHARE','Is there anything else you\'d like to share about how you\'re doing?',OPT)
  ]},{
  name:'Beginning of the Program',
  short:{intro:'Complete this during the first two weeks of the program. Help us understand your starting point, goals, and support needs. Estimated time: 4–5 minutes.',qs:[
@@ -181,7 +185,11 @@ SURVEYS.current={
  M('S1-6','Which career areas currently interest you?',['Data analysis or business intelligence','Data science or machine learning','Data engineering or database work','Research','Applying data science in a specific industry','Still exploring','Other'],{oo:1}),
  T('S1-6a','Specify an industry or role.',OPT),
  L('S1-7','What do you most want to learn or accomplish during your first semester?',OPT),
- M('S1-8','Which resources would help you get started?',['Preparation materials or refresher exercises','Tutoring or academic support','Course-planning guidance','Software and tool setup','Career information','Classmates or a study group','University support-service information','Unsure','Other','None at this time'],{ex:['Unsure','None at this time'],oo:1})
+ M('S1-8','Which resources would help you get started?',['Preparation materials or refresher exercises','Tutoring or academic support','Course-planning guidance','Software and tool setup','Career information','Classmates or a study group','University support-service information','Unsure','Other','None at this time'],{ex:['Unsure','None at this time'],oo:1}),
+ S('P-FIN','Are you experiencing any financial stress that\'s affecting your academics?',Y,{sec:'Support check-in (flagged for faculty if triggered)'}),
+ S('P-ADV','Do you need help or support from your advisor this week?',Y),
+ S('P-WL','How manageable does your current workload feel?',['1 = Very manageable','2 = Manageable','3 = Somewhat manageable','4 = Heavy','5 = Too much']),
+ L('P-SHARE','Is there anything else you\'d like to share about how you\'re doing?',OPT)
  ]},
  long:{intro:'Complete this during the first two weeks of the program. Your responses help the DSA MS program understand your starting point and provide relevant academic and career support. You may skip optional questions. Estimated time: 12–15 minutes.',qs:[
  T('L1-1','What was your primary undergraduate field of study?',{sec:'A. Background'}),
@@ -206,8 +214,22 @@ SURVEYS.current={
  M('L1-16','What circumstances should the program consider in planning?',['Employment','Caregiving','Commuting','Scheduling','Financial constraints','Technology access','Other','Prefer not to answer','None'],P({ex:['Prefer not to answer','None'],oo:1},OPT)),
  M('L1-17','What support would help?',['Preparation','Course planning','Software setup','Study strategies','Peer connections','Career exploration','University resources','Other','None'],{ex:['None'],oo:1}),
  S('L1-18','Would you like follow-up?',Y),
- T('L1-18a','Topic',P({show:a=>a['L1-18']=='Yes'},OPT))
+ T('L1-18a','Topic',P({show:a=>a['L1-18']=='Yes'},OPT)),
+ S('P-FIN','Are you experiencing any financial stress that\'s affecting your academics?',Y,{sec:'Support check-in (flagged for faculty if triggered)'}),
+ S('P-ADV','Do you need help or support from your advisor this week?',Y),
+ S('P-WL','How manageable does your current workload feel?',['1 = Very manageable','2 = Manageable','3 = Somewhat manageable','4 = Heavy','5 = Too much']),
+ L('P-SHARE','Is there anything else you\'d like to share about how you\'re doing?',OPT)
  ]}
+},{
+ name:'Weekly check-in',
+ shortIds:['P-FIN','P-ADV','P-WL','P-SHARE'],
+ intro:'A short pulse so faculty can see who needs attention this week.',
+ qs:[
+ S('P-FIN','Are you experiencing any financial stress that\'s affecting your academics?',Y,{sec:'Support check-in'}),
+ S('P-ADV','Do you need help or support from your advisor this week?',Y),
+ S('P-WL','How manageable does your current workload feel?',['1 = Very manageable','2 = Manageable','3 = Somewhat manageable','4 = Heavy','5 = Too much']),
+ L('P-SHARE','Is there anything else you\'d like to share about how you\'re doing?',OPT)
+ ]
 },{
  name:'Beginning of a Semester',
  short:{intro:'Complete this during the first two weeks of the semester. Help us understand your plans and any support you may need. Estimated time: 3–4 minutes.',qs:[

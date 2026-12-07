@@ -1,82 +1,127 @@
 {% extends "base.html" %}
-{% block title %}Faculty dashboard{% endblock %}
+{% block title %}Faculty review — students who need help{% endblock %}
 {% block content %}
-<h1>Faculty dashboard</h1>
-<p class="note">Scan active alerts, readiness concerns, advising requests, and job-search progress. Alerts show the student, the rule, and the triggering value. They do not recommend an intervention.</p>
+<h1>Students who need help</h1>
+<p class="note">Flags are raised only from these check-in answers: financial stress = Yes; advisor support this week = Yes; workload = 5 (Too much); or any written response to “how you’re doing.” Flags assist review; they do not recommend an intervention.</p>
 
 <section class="stats">
-  <div class="stat"><b>{{ totals.current }}</b><span>Current students</span></div>
-  <div class="stat"><b>{{ totals.alerts }}</b><span>Active alerts</span></div>
-  <div class="stat"><b>{{ totals.advising }}</b><span>Asked for advising</span></div>
-  <div class="stat"><b>{{ totals.low_confidence }}</b><span>Low confidence (≤2)</span></div>
-  <div class="stat"><b>{{ totals.gaps }}</b><span>Prerequisite gaps</span></div>
+  <div class="stat"><b>{{ flag_totals.students_help }}</b><span>Students needing attention</span></div>
+  <div class="stat"><b>{{ flag_totals.financial }}</b><span>Financial stress = Yes</span></div>
+  <div class="stat"><b>{{ flag_totals.advisor }}</b><span>Asked for advisor support</span></div>
+  <div class="stat"><b>{{ flag_totals.workload }}</b><span>Workload too much (5)</span></div>
+  <div class="stat"><b>{{ flag_totals.comments }}</b><span>Open comments to review</span></div>
 </section>
 
+<form class="filter-bar" method="GET">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search name">
+  <select name="flag">
+    <option value="">All students</option>
+    <option value="help" {% if flag == 'help' %}selected{% endif %}>Needs attention</option>
+    <option value="financial" {% if flag == 'financial' %}selected{% endif %}>Financial stress</option>
+    <option value="advisor" {% if flag == 'advisor' %}selected{% endif %}>Advisor support</option>
+    <option value="workload" {% if flag == 'workload' %}selected{% endif %}>Workload too much</option>
+    <option value="share" {% if flag == 'share' %}selected{% endif %}>Open comments</option>
+  </select>
+  <select name="population">
+    <option value="">All populations</option>
+    {% for p in populations %}
+      <option value="{{ p }}" {% if population == p %}selected{% endif %}>{{ p }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Filter</button>
+</form>
+
 <section class="card">
-  <h2>Active alerts</h2>
+  <h2>Needs attention</h2>
+  <p class="note">Financial stress, advisor help requested, or workload marked 5 = Too much.</p>
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
           <th>Student</th>
-          <th>Alert type</th>
-          <th>Rule</th>
-          <th>Triggering value</th>
-          <th>Status</th>
+          <th>Flags</th>
+          <th>What triggered it</th>
+          <th>Latest check-in</th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
-        {% for alert in alerts if alert.status == 'active' %}
+        {% for s in help_students %}
         <tr>
-          <td><a href="{{ url_for('student_detail', student_id=alert.student_id) }}">{{ alert.student }}</a></td>
-          <td><span class="tag bad">{{ alert.type }}</span></td>
-          <td>{{ alert.rule }}</td>
-          <td>{{ alert.value }}</td>
           <td>
-            <form method="POST" action="{{ url_for('review_alert', alert_id=alert.id) }}">
-              <button type="submit">Mark reviewed</button>
-            </form>
+            <a href="{{ url_for('student_detail', student_id=s.id) }}">{{ s.name }}</a><br>
+            <span class="note">{{ s.term }} · {{ s.population }}</span>
+          </td>
+          <td>
+            {% for f in s.active_flags if f.help %}
+              <span class="tag bad">{{ f.type }}</span>
+            {% endfor %}
+          </td>
+          <td>
+            {% for f in s.active_flags if f.help %}
+              <div><strong>{{ f.type }}:</strong> {{ f.value }}</div>
+            {% endfor %}
+          </td>
+          <td>{{ s.latest_checkin or "—" }}</td>
+          <td>
+            {% for f in s.active_flags if f.help %}
+              <form method="POST" action="{{ url_for('review_alert', alert_id=f.id) }}">
+                <button type="submit">Review {{ f.code }}</button>
+              </form>
+            {% endfor %}
           </td>
         </tr>
         {% else %}
-        <tr><td colspan="5">No active alerts. That is an empty state, not missing data.</td></tr>
+        <tr><td colspan="5">No students currently need attention under these rules.</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 </section>
 
-<section class="card section-spaced">
-  <h2>Students</h2>
-  <form class="filter-bar" method="GET">
-    <input type="search" name="q" value="{{ q }}" placeholder="Search name">
-    <select name="population">
-      <option value="">All populations</option>
-      {% for p in populations %}
-        <option value="{{ p }}" {% if population == p %}selected{% endif %}>{{ p }}</option>
-      {% endfor %}
-    </select>
-    <select name="flag">
-      <option value="">All flags</option>
-      <option value="advising" {% if flag == 'advising' %}selected{% endif %}>Advising requested</option>
-      <option value="low_confidence" {% if flag == 'low_confidence' %}selected{% endif %}>Low confidence</option>
-      <option value="gaps" {% if flag == 'gaps' %}selected{% endif %}>Prerequisite gaps</option>
-      <option value="job" {% if flag == 'job' %}selected{% endif %}>Weak job-search progress</option>
-    </select>
-    <button type="submit">Filter</button>
-  </form>
+<section class="card" style="margin-top:1rem">
+  <h2>Comments to review</h2>
+  <p class="note">Anyone who answered “Is there anything else you’d like to share about how you’re doing?”</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Comment</th>
+          <th>Date</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in alerts if a.status == 'active' and a.code == 'share' %}
+        <tr>
+          <td><a href="{{ url_for('student_detail', student_id=a.student_id) }}">{{ a.student }}</a></td>
+          <td>{{ a.value }}</td>
+          <td>{{ a.date }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('review_alert', alert_id=a.id) }}">
+              <button type="submit">Mark reviewed</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4">No open comments waiting for review.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card" style="margin-top:1rem">
+  <h2>All students</h2>
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
           <th>Name</th>
           <th>Population</th>
-          <th>Term</th>
-          <th>Gaps</th>
-          <th>Confidence</th>
-          <th>Belonging</th>
-          <th>Job search</th>
-          <th>Advising</th>
+          <th>Needs help</th>
+          <th>Active flags</th>
           <th>Latest check-in</th>
         </tr>
       </thead>
@@ -85,16 +130,18 @@
         <tr>
           <td><a href="{{ url_for('student_detail', student_id=s.id) }}">{{ s.name }}</a></td>
           <td>{{ s.population }}</td>
-          <td>{{ s.term }}</td>
-          <td>{% if s.gaps != "None reported" %}<span class="tag warn">{{ s.gaps }}</span>{% else %}None{% endif %}</td>
-          <td>{{ s.confidence if s.confidence is not none else "—" }}</td>
-          <td>{{ s.belonging if s.belonging is not none else "—" }}</td>
-          <td>{{ s.job if s.job is not none else "—" }} · {{ s.job_stage }}</td>
-          <td>{% if s.advising %}<span class="tag bad">Yes</span>{% else %}No{% endif %}</td>
+          <td>{% if s.needs_help %}<span class="tag bad">Yes</span>{% else %}<span class="tag ok">No</span>{% endif %}</td>
+          <td>
+            {% for f in s.active_flags %}
+              <span class="tag {% if f.help %}bad{% else %}warn{% endif %}">{{ f.type }}</span>
+            {% else %}
+              —
+            {% endfor %}
+          </td>
           <td>{{ s.latest_checkin or "—" }}</td>
         </tr>
         {% else %}
-        <tr><td colspan="9">No students match this filter.</td></tr>
+        <tr><td colspan="5">No students match this filter.</td></tr>
         {% endfor %}
       </tbody>
     </table>

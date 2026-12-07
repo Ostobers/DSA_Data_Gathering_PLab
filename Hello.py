@@ -113,7 +113,7 @@ def login_required(view):
 
 
 def require_roles(*roles):
-    """Redirect unsigned users to login; render forbidden for wrong role."""
+    """Redirect unsigned users to login"""
 
     def decorator(view):
         @wraps(view)
@@ -294,10 +294,10 @@ def index():
     return render_template("index.html")
 
 
-@app.route("/dashboard")
+'''@app.route("/dashboard")
 def dashboard_redirect():
     """Compatibility redirect from former student home path."""
-    return redirect(url_for("student_home"))
+    return redirect(url_for("student_home"))'''
 
 
 @app.route("/admin/users")
@@ -352,10 +352,10 @@ def dashboard():
     return redirect(home_for(current_user()))
 
 
-@app.route("/register")
+'''@app.route("/register")
 @require_roles(ROLE_ADMIN)
 def register():
-    return redirect(url_for("login"))
+    return redirect(url_for("login"))'''
 
 
 @app.route("/recover", methods=["GET", "POST"])
